@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Personal Expense Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Personal Expense Tracker</h1>
+
+    <p class="subtitle">
+        Manage your daily expenses easily.
+    </p>
+
+    <!-- Dashboard Cards -->
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Expenses</h3>
+            <p>₹ {{ "%.2f"|format(total) }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Number of Expenses</h3>
+            <p>{{ count }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Categories</h3>
+            <p>{{ categories }}</p>
+        </div>
+
+    </div>
+
+    <!-- Add Expense -->
+
+    <div class="form-section">
+
+        <h2>Add New Expense</h2>
+
+        <form method="POST">
+
+            <input type="text"
+                   name="item"
+                   placeholder="Expense name"
+                   required>
+
+            <input type="text"
+                   name="category"
+                   placeholder="Category (Food, Travel...)"
+                   required>
+
+            <input type="number"
+                   name="amount"
+                   placeholder="Amount"
+                   min="0.01"
+                   step="0.01"
+                   required>
+
+            <input type="date"
+                   name="expense_date"
+                   value="{{ today }}"
+                   required>
+
+            <button type="submit">Add Expense</button>
+
+        </form>
+
+    </div>
+
+    <!-- Category Chart -->
+
+    <div class="history">
+
+        <h2>Category-wise Spending</h2>
+
+        <div class="chart-container">
+            <canvas id="expenseChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- Expense History -->
+
+    <div class="history">
+
+        <h2>Recent Expenses</h2>
+
+        <table>
+
+            <tr>
+                <th>ID</th>
+                <th>Expense</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+
+            {% for expense in expenses %}
+
+            <tr>
+
+                <td>{{ expense.id }}</td>
+
+                <td>{{ expense.item }}</td>
+
+                <td>{{ expense.category }}</td>
+
+                <td>
+                    ₹ {{ "%.2f"|format(expense.amount) }}
+                </td>
+
+                <td>{{ expense.expense_date }}</td>
+
+                <td>
+
+                    <a class="edit-btn"
+                       href="{{ url_for('edit_expense', id=expense.id) }}">
+                        Edit
+                    </a>
+
+                    <form action="{{ url_for('delete_expense', id=expense.id) }}"
+                          method="POST"
+                          class="delete-form">
+
+                        <button type="submit" class="delete-btn">
+                            Delete
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- Chart.js -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    const categoryData = {{ category_data | tojson }};
+
+    const labels = categoryData.map(item => item[0]);
+    const amounts = categoryData.map(item => item[1]);
+
+    const ctx = document.getElementById("expenseChart");
+
+    if (categoryData.length > 0) {
+
+        new Chart(ctx, {
+
+            type: "doughnut",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: "Expenses",
+                    data: amounts
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+
+        });
+
+    } else {
+
+        ctx.parentElement.innerHTML =
+            "<p>No expenses available to display.</p>";
+
+    }
+
+</script>
+
+</body>
+</html>
